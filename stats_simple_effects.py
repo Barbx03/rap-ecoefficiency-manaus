@@ -1,0 +1,39 @@
+"""Simple effects and Tukey comparisons from summary statistics (balanced design, n = 3)."""
+import pandas as pd, numpy as np, json
+from scipy import stats
+from scipy.stats import studentized_range
+d = pd.read_csv('data/mixtures_summary.csv')
+R = [20, 30, 40, 50]; B = [4.5, 5.0, 5.5, 6.0, 6.5]; n = 3; dfe = 40
+def letters(means, hsd):
+    # compact letter display (insert-absorb), means sorted ascending -> 'a' = lowest
+    # for each sorted start, group subsequent means within hsd; drop groups contained in others
+    srt = sorted(range(len(means)), key=lambda i: means[i])
+    cand = []
+    for a in range(len(srt)):
+        grp = [srt[a]]
+        for b in range(a + 1, len(srt)):
+            if means[srt[b]] - means[srt[a]] <= hsd: grp.append(srt[b])
+        if not any(set(grp) <= set(c) for c in cand): cand.append(grp)
+    lab = {i: '' for i in range(len(means))}
+    for k, grp in enumerate(cand):
+        for i in grp: lab[i] += 'abcdefgh'[k]
+    return [lab[i] for i in range(len(means))]
+import os; os.makedirs('results', exist_ok=True)
+out = {}
+for var in ['its_mpa', 'flow_mm', 'stability_kgf']:
+    m = d[var + '_mean'].values.reshape(4, 5); s = d[var + '_sd'].values.reshape(4, 5)
+    MSE = (s ** 2).mean(); q = studentized_range.ppf(0.95, 4, dfe); hsd = q * np.sqrt(MSE / n)
+    res = []
+    for j, b in enumerate(B):
+        col = m[:, j]; SS = n * ((col - col.mean()) ** 2).sum(); F = SS / 3 / MSE; p = stats.f.sf(F, 3, dfe)
+        res.append(dict(binder=b, F=F, p=p, letters=letters(list(col), hsd)))
+    resR = []
+    q5 = studentized_range.ppf(0.95, 5, dfe); hsd5 = q5 * np.sqrt(MSE / n)
+    for i, r in enumerate(R):
+        row = m[i, :]; SS = n * ((row - row.mean()) ** 2).sum(); F = SS / 4 / MSE; p = stats.f.sf(F, 4, dfe)
+        resR.append(dict(rap=r, F=F, p=p))
+    out[var] = dict(MSE=MSE, hsd_rap_within_binder=hsd, rap_at_binder=res, binder_at_rap=resR)
+    print(var, 'MSE', round(MSE, 4), 'HSD', round(hsd, 3))
+    for x in res: print('  b', x['binder'], 'F', round(x['F'], 2), 'p', f"{x['p']:.4f}", x['letters'], m[:, B.index(x['binder'])])
+    for x in resR: print('  R', x['rap'], 'F', round(x['F'], 2), 'p', f"{x['p']:.4f}")
+json.dump(out, open('results/simple_effects.json', 'w'), indent=1, default=float)
