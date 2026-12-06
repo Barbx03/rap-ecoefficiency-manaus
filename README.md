@@ -33,7 +33,7 @@ Random seed: 2027 (baseline). All results in the paper are reproduced by the com
 - Cost `C = Σ m_i p_i`; emissions `E = E0·[(1 − kR) + f_d·m_w·Δw·R/100] + EF_b·(B_v − B_v,full)` — literature model at full blending, drying penalty for extra RAP moisture Δw (scenario variable; f_d = 0,40, m_w = 0,11) and production of the extra virgin binder when D < 1 (EF_b = 0,530 kg CO2e/kg, Eurobitume LCA 4.0; range 0,205–1,098, De Bortoli et al. 2024)
 - Strength-based intensities `CI = E/ITS`, `CC = C/ITS` — these express eco-efficiency per unit of tensile strength, **not** pavement performance or service life
 - Air-void criterion (not full DNIT 031/2024-ES compliance; the filler-to-binder ratio is not met by any mixture): `3 % ≤ Vv ≤ 5 %` with Vv uncertainty from specimen scatter, Rice reading resolution (±0,8 pp), Gmm estimation error (0,45 pp) and a common systematic shift U(−1,2; 0) pp
-- Pareto screening: minimise cost and emissions per tonne, maximise ITS
+- Pareto screening: minimise cost and emissions per tonne, maximise ITS, with a 1 % indifference threshold (`PARETO_TOL`): differences below 1 % in any objective are treated as ties. Strict dominance (`p_par3_strict` in `baseline.json`) keeps almost all 50 % RAP mixtures on the front only because of emission differences of about 0,06 kg CO2e/t (0,2 %)
 - Input distributions are listed in `BASE` inside `ecoefficiency_mc.py` and in Table 1 of the paper; they are assumptions and should be replaced by regional data where available
 
 ## Limitations

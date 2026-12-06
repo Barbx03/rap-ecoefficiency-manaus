@@ -30,6 +30,8 @@ EF_B = 0.530                        # kg CO2e per kg of paving bitumen, cradle-t
 EF_B_RANGE = (0.205, 1.098)         # range reported in the literature review of De Bortoli et al. (2024)
 MSE_ITS = float((D.its_mpa_sd ** 2).mean())   # pooled within-cell variance (two-way ANOVA, 40 df)
 
+PARETO_TOL = 0.01                   # 1 % indifference threshold (baseline); 0 = strict dominance
+
 BASE = dict(its='pooled', price_rel=0.20, proc=(0, 50), D=(0.5, 1.0), k_rel=0.30, e0_cv=0.10,
             dw=0.0, shape='uniform', k_nonlinear=False, lab_bias=0.0, efb=EF_B_RANGE)
 
@@ -91,16 +93,22 @@ def simulate(N=20000, seed=2027, **over):
     FEAS = (VV >= 3.0) & (VV <= 5.0)
     return dict(ITS=ITS, COST=COST, EM=EM, CI=CI, CC=CC, VV=VV, FEAS=FEAS, E0=e0, trunc_frac=trunc / (N * NMIX))
 
-def pareto(minimise, maximise):
-    """minimise: list of (N,M) arrays; maximise: list of (N,M). Returns (N,M) bool non-dominated."""
+def pareto(minimise, maximise, tol=0.0):
+    """Non-dominated mixtures per run.
+    minimise / maximise: lists of (N, M) arrays (N runs, M mixtures). Returns (N, M) bool.
+    Mixture j dominates mixture i when j is not worse than i in any objective and better in at least one.
+    tol is a relative indifference threshold: differences smaller than tol (e.g. 0.01 = 1 %) are treated
+    as ties, so that negligible differences (e.g. 0,06 kg CO2e/t) do not keep a mixture on the front."""
     N, M = maximise[0].shape; nd = np.ones((N, M), bool)
     for i in range(M):
-        le = np.ones((N, M), bool); lt = np.zeros((N, M), bool)
-        for a in minimise:
-            le &= a <= a[:, [i]]; lt |= a < a[:, [i]]
-        for a in maximise:
-            le &= a >= a[:, [i]]; lt |= a > a[:, [i]]
-        dom = le & lt; dom[:, i] = False
+        not_worse = np.ones((N, M), bool); better = np.zeros((N, M), bool)
+        for a in minimise:                      # j not worse: a_j <= a_i (1 + tol); j better: a_j < a_i (1 - tol)
+            ref = a[:, [i]]
+            not_worse &= a <= ref * (1 + tol); better |= a < ref * (1 - tol)
+        for a in maximise:                      # j not worse: a_j >= a_i (1 - tol); j better: a_j > a_i (1 + tol)
+            ref = a[:, [i]]
+            not_worse &= a >= ref * (1 - tol); better |= a > ref * (1 + tol)
+        dom = not_worse & better; dom[:, i] = False   # dom[:, j]: mixture j dominates mixture i
         nd[:, i] = ~dom.any(1)
     return nd
 
@@ -110,15 +118,16 @@ def best_feasible(X, FEAS):
 
 def summarise(S):
     q = lambda a: np.percentile(a, [5, 50, 95], axis=0)
-    P3 = pareto([S['COST'], S['EM']], [S['ITS']])
-    P2 = pareto([S['COST']], [S['ITS']])
+    P3 = pareto([S['COST'], S['EM']], [S['ITS']], tol=PARETO_TOL)
+    P3s = pareto([S['COST'], S['EM']], [S['ITS']], tol=0.0)
+    P2 = pareto([S['COST']], [S['ITS']], tol=PARETO_TOL)
     bci, none = best_feasible(S['CI'], S['FEAS']); bcc, _ = best_feasible(S['CC'], S['FEAS'])
     rows = []
     for j in range(NMIX):
         rows.append(dict(rap=RAP[j], binder=BIN[j], its=float(D.its_mpa_mean[j]),
                          ci=q(S['CI'][:, j]).tolist(), cc=q(S['CC'][:, j]).tolist(),
                          cost=q(S['COST'][:, j]).tolist(), em=q(S['EM'][:, j]).tolist(),
-                         p_feas=float(S['FEAS'][:, j].mean()), p_par3=float(P3[:, j].mean()), p_par2=float(P2[:, j].mean()),
+                         p_feas=float(S['FEAS'][:, j].mean()), p_par3=float(P3[:, j].mean()), p_par3_strict=float(P3s[:, j].mean()), p_par2=float(P2[:, j].mean()),
                          p_best_ci=float(((bci == j) & ~none).mean()), p_best_cc=float(((bcc == j) & ~none).mean())))
     lvl = {}
     for r in (20, 30, 40, 50):
