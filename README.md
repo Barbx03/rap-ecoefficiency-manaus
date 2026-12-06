@@ -14,7 +14,7 @@ Barboza B.S. and Barbosa K.M., *RECIMA21*, 2026, 7(12): e71210086, doi: 10.47820
 | `stats_simple_effects.py` | Two-way ANOVA check from summary statistics, simple effects of RAP at each binder content and Tukey groups |
 | `ecoefficiency_mc.py` | Monte Carlo framework: per-tonne cost and emissions, strength-based intensities (CI, CC), probabilistic air-void feasibility, Pareto screening, convergence and sensitivity |
 | `figures.py` | Figures 1–3 of the paper (EN and PT) |
-| `results/` | Outputs: `baseline.json`, `convergence.json`, `sensitivity.json`, `simple_effects.json` and `mass_balance.csv` (memory of calculation: masses of virgin aggregate, RAP, RAP binder, RAP mineral and virgin binder, cost and emissions per tonne for D = 1; 0,75; 0,5) |
+| `results/` | Outputs: `baseline.json`, `convergence.json`, `sensitivity.json`, `simple_effects.json`, `pareto_threshold_sensitivity.json` (P(Pareto-optimal) of each mixture for thresholds of 0; 0,5; 1; 2 and 5 %) and `mass_balance.csv` (memory of calculation: masses of virgin aggregate, RAP, RAP binder, RAP mineral and virgin binder, cost and emissions per tonne for D = 1; 0,75; 0,5) |
 
 ## How to run
 

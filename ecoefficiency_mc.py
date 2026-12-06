@@ -193,6 +193,13 @@ if __name__ == '__main__':
         print(f"{name:28s} CI20 {ci20:5.1f} CI50 {ci50:5.1f} red {1-ci50/ci20:5.1%} P50low {sm['p50_lowest_ci']:.3f} "
               f"top {sens[-1]['top']} {top['p_best_ci']:.3f} 56cc {r56['p_best_cc']:.3f} Ered50 {sens[-1]['em_red50']:.3f} trunc {sm['trunc_frac']:.4f}")
     json.dump(sens, open(os.path.join(HERE, 'results', 'sensitivity.json'), 'w'), indent=1)
+    # sensitivity of the Pareto indifference threshold
+    names = [f"{int(r)}/{b}" for r, b in zip(RAP, BIN)]
+    pts = {}
+    for tol in (0.0, 0.005, 0.01, 0.02, 0.05):
+        P = pareto([S['COST'], S['EM']], [S['ITS']], tol=tol).mean(0)
+        pts[str(tol)] = {n: float(v) for n, v in zip(names, P)}
+    json.dump(pts, open(os.path.join(HERE, 'results', 'pareto_threshold_sensitivity.json'), 'w'), indent=1)
     mass_balance_table().to_csv(os.path.join(HERE, 'results', 'mass_balance.csv'), index=False)
     print('baseline em_red50', round(base['em_red50'], 4))
     print('breakeven moisture (pp) where 50 % RAP loses its per-tonne benefit:', round(K_MEAN / (F_DRY * M_W / 100), 1))
