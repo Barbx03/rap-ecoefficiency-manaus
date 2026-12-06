@@ -10,6 +10,9 @@ Barboza B.S. and Barbosa K.M., *RECIMA21*, 2026, 7(12): e71210086, doi: 10.47820
 
 | Path | Description |
 |---|---|
+| `DATA_DICTIONARY.md` | Columns, units, sources and fixed parameters |
+| `reproduce.py` | One-command reproduction with automatic checks against the paper |
+| `tests/test_pareto.py` | Unit tests of the dominance routine |
 | `data/mixtures_summary.csv` | Means and standard deviations of 3 individually mixed Marshall specimens for each of the 20 combinations (RAP 20–50 %, binder 4,5–6,5 %): stability, flow, ITS, Gmb, Gmm and indicative volumetrics |
 | `stats_simple_effects.py` | Two-way ANOVA check from summary statistics, simple effects of RAP at each binder content and Tukey groups |
 | `ecoefficiency_mc.py` | Monte Carlo framework: per-tonne cost and emissions, strength-based intensities (CI, CC), probabilistic air-void feasibility, Pareto screening, convergence and sensitivity |
@@ -17,6 +20,21 @@ Barboza B.S. and Barbosa K.M., *RECIMA21*, 2026, 7(12): e71210086, doi: 10.47820
 | `results/` | Outputs: `baseline.json`, `convergence.json`, `sensitivity.json`, `simple_effects.json`, `pareto_threshold_sensitivity.json` (P(Pareto-optimal) of each mixture for thresholds of 0; 0,5; 1; 2 and 5 %) and `mass_balance.csv` (memory of calculation: masses of virgin aggregate, RAP, RAP binder, RAP mineral and virgin binder, cost and emissions per tonne for D = 1; 0,75; 0,5) |
 
 ## How to run
+
+One command reproduces every number, table and figure of the paper and checks them against the published values:
+
+```bash
+pip install -r requirements.txt
+python reproduce.py            # prints OK/FAIL for each check; exit code 0 = all match
+```
+
+Unit tests of the Pareto dominance routine (clear dominance, trade-offs, ties within the 1 % threshold):
+
+```bash
+python -m pytest tests          # or: python tests/test_pareto.py
+```
+
+Individual steps:
 
 ```bash
 pip install -r requirements.txt

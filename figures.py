@@ -15,11 +15,11 @@ D = pd.read_csv(os.path.join(HERE, 'data', 'mixtures_summary.csv'))
 base = json.load(open(os.path.join(RES, 'baseline.json')))
 TXT = {
  'en': dict(inp='Inputs (examples)', out='Output', a='(a) ITS, 50/6,0 (MPa)', b='(b) Binder price (10³ BRL/t)', c='(c) Air voids, 50/6,0 (%)',
-            d='(d) Carbon intensity CI', unit='kg CO$_2$e t$^{-1}$ MPa$^{-1}$', band='design range', par='+ Pareto and\n   feasibility screening',
+            d='(d) Carbon intensity CI', unit='kg CO$_2$e t$^{-1}$ MPa$^{-1}$', band='design range', par='+ Pareto and\n   air-void screening',
             xb='Total binder content (%)', yits='ITS (MPa)', minits='DNIT minimum', xr='RAP content (%)',
             cb='Median CI (kg CO$_2$e t$^{-1}$ MPa$^{-1}$)'),
  'pt': dict(inp='Entradas (exemplos)', out='Saída', a='(a) RTCD, 50/6,0 (MPa)', b='(b) Preço do ligante (mil R$/t)', c='(c) Vazios, 50/6,0 (%)',
-            d='(d) Intensidade de carbono CI', unit='kg CO$_2$e t$^{-1}$ MPa$^{-1}$', band='faixa de projeto', par='+ triagens de Pareto\n   e de viabilidade',
+            d='(d) Intensidade de carbono CI', unit='kg CO$_2$e t$^{-1}$ MPa$^{-1}$', band='faixa de projeto', par='+ triagens de Pareto\n   e de vazios',
             xb='Teor de ligante total (%)', yits='RTCD (MPa)', minits='Mínimo DNIT', xr='Teor de RAP (%)',
             cb='CI mediana (kg CO$_2$e t$^{-1}$ MPa$^{-1}$)')}
 
@@ -30,7 +30,7 @@ def fig1(L):
     fig = plt.figure(figsize=(80 / 25.4, 62 / 25.4), dpi=300)
     def ax_at(x, y, w, h, title):
         a = fig.add_axes([x, y, w, h]); a.spines[['top', 'right', 'left']].set_visible(False); a.set_yticks([])
-        a.tick_params(labelsize=6.3, pad=1); a.set_title(title, fontsize=6.5, loc='left', pad=1.5); return a
+        a.tick_params(labelsize=6.8, pad=1); a.set_title(title, fontsize=7, loc='left', pad=1.5); return a
     g = '#8c8c8c'
     fig.text(0.03, 0.94, T['inp'], weight='bold')
     a = ax_at(0.04, 0.70, 0.30, 0.14, T['a']); a.hist(its, bins=40, color=g, lw=0); a.set_xticks([1.4, 1.6, 1.8]); a.set_xlim(1.35, 1.85)
@@ -49,9 +49,9 @@ def fig1(L):
     fig.text(0.63, 0.94, T['out'], weight='bold')
     a = ax_at(0.63, 0.30, 0.35, 0.52, T['d']); bins = np.linspace(14, 62, 50)
     a.hist(CI[:, 0], bins=bins, color=COL[20], lw=0, label='20/6,0'); a.hist(CI[:, 1], bins=bins, color=COL[50], lw=0, label='50/6,0')
-    a.set_xticks([20, 30, 40, 50, 60]); a.legend(fontsize=6, frameon=False, loc='upper right', handlelength=0.8, borderaxespad=0.2)
-    a.text(0.0, -0.2, T['unit'], transform=a.transAxes, fontsize=6.2)
-    fig.text(0.63, 0.04, T['par'], fontsize=6.3)
+    a.set_xticks([20, 30, 40, 50, 60]); a.legend(fontsize=6.8, frameon=False, loc='upper right', handlelength=0.8, borderaxespad=0.2)
+    a.text(0.0, -0.2, T['unit'], transform=a.transAxes, fontsize=6.8)
+    fig.text(0.63, 0.04, T['par'], fontsize=6.8)
     fig.savefig(os.path.join(FIG, f'fig1_{L}.png'), dpi=300); plt.close(); plt.rcParams['font.size'] = 8
 
 def fig2(L):

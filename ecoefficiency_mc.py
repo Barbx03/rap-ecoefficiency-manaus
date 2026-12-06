@@ -138,7 +138,11 @@ def summarise(S):
     p50_lt_20 = {float(b): float((S['CI'][:, (RAP == 50) & (BIN == b)][:, 0] < S['CI'][:, (RAP == 20) & (BIN == b)][:, 0]).mean()) for b in (4.5, 5.0, 5.5, 6.0, 6.5)}
     j56 = int(np.where((RAP == 50) & (BIN == 6.0))[0][0])
     em_red50 = float(np.median(1 - S['EM'][:, j56] / S['E0']))
-    return dict(rows=rows, levels=lvl, p50_lowest_ci=p50_lowest, p50_lt_20=p50_lt_20, p_no_feasible=float(none.mean()),
+    lv = lambda X, R: X[:, RAP == R].mean(1)        # level means over the five binder contents
+    same_base = dict(em_red_20_50=float(np.median(1 - lv(S['EM'], 50) / lv(S['EM'], 20))),
+                     ci_red_20_50=float(np.median(1 - lv(S['CI'], 50) / lv(S['CI'], 20))),
+                     its_inc_20_50=float(np.median(lv(S['ITS'], 50) / lv(S['ITS'], 20) - 1)))
+    return dict(rows=rows, levels=lvl, same_base=same_base, p50_lowest_ci=p50_lowest, p50_lt_20=p50_lt_20, p_no_feasible=float(none.mean()),
                 trunc_frac=S['trunc_frac'], em_red50=em_red50)
 
 def mass_balance_table():
@@ -187,6 +191,7 @@ if __name__ == '__main__':
         ci20, ci50 = sm['levels'][20]['ci_med'], sm['levels'][50]['ci_med']
         r56 = [r for r in sm['rows'] if r['rap'] == 50 and r['binder'] == 6.0][0]
         sens.append(dict(scenario=name, ci20=ci20, ci50=ci50, ci_red=1 - ci50 / ci20, p50_lowest=sm['p50_lowest_ci'],
+                         em_red_20_50=sm['same_base']['em_red_20_50'],
                          p56_best_ci=r56['p_best_ci'], p56_best_cc=r56['p_best_cc'], p56_feas=r56['p_feas'],
                          top=f"{int(top['rap'])}/{top['binder']}", p_top=top['p_best_ci'], em_red50=sm['em_red50'],
                          trunc=sm['trunc_frac']))
