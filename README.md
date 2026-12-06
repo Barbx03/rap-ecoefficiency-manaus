@@ -13,6 +13,7 @@ Barboza B.S. and Barbosa K.M., *RECIMA21*, 2026, 7(12): e71210086, doi: 10.47820
 | `DATA_DICTIONARY.md` | Columns, units, sources and fixed parameters |
 | `reproduce.py` | One-command reproduction with automatic checks against the paper |
 | `tests/test_pareto.py` | Unit tests of the dominance routine |
+| `data/specimens_individual.csv` | 120 individual specimen results (Marshall and ITS) |
 | `data/mixtures_summary.csv` | Means and standard deviations of 3 individually mixed Marshall specimens for each of the 20 combinations (RAP 20–50 %, binder 4,5–6,5 %): stability, flow, ITS, Gmb, Gmm and indicative volumetrics |
 | `stats_simple_effects.py` | Two-way ANOVA check from summary statistics, simple effects of RAP at each binder content and Tukey groups |
 | `ecoefficiency_mc.py` | Monte Carlo framework: per-tonne cost and emissions, strength-based intensities (CI, CC), probabilistic air-void feasibility, Pareto screening, convergence and sensitivity |

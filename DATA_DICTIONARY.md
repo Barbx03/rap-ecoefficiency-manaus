@@ -25,6 +25,26 @@ aggregate price BRL 81,51/t (SINAPI 104361, Sept. 2026); binder price BRL 5 000,
 E0 = 51,2 kg CO2e/t (Vieira da Silva et al., 50th RAPv, 2025; cradle-to-gate: materials, transport to plant, plant processing);
 k = 0,0056 per % RAP (Frota, 2023); EF_b = 0,530 kg CO2e/kg (Eurobitume LCA 4.0, 2025); f_d = 0,40; m_w = 0,11 per % moisture (NAPA).
 
-**Individual specimen records** (120 rows) are not yet included; they will be added if the laboratory records are released.
-The two-way ANOVA in the paper (Table 2) was computed from the individual records; `stats_simple_effects.py` reproduces it from
-this summary within rounding.
+# `data/specimens_individual.csv` — 120 individual specimens
+
+Transcribed from the laboratory workbook (*Dosagem_Unificada_RAP_v4.xlsx*, sheets "RAP 20%" to "RAP 50%").
+CP 1–3 of each combination were used for Marshall stability, flow and volumetrics; CP 4–6 for ITS.
+
+| Column | Unit | Description |
+|---|---|---|
+| `rap_pct`, `binder_pct` | % | Combination |
+| `cp` | – | Specimen number (1–3 Marshall, 4–6 ITS) |
+| `test` | – | `marshall` or `its` |
+| `diam_mm`, `height_mm` | mm | Diameter and mean height (for ITS specimens, the mean dimensions of CP 1–3, as in the workbook) |
+| `dry_g`, `sub_g`, `ssd_g` | g | Dry mass in air, submerged mass, saturated surface-dry mass |
+| `gmb` | – | Bulk specific gravity |
+| `stability_kgf`, `flow_mm` | kgf, mm | Marshall stability and flow |
+| `load_kgf` | kgf | ITS failure load |
+| `its_mpa` | MPa | ITS = 2·P·9,80665 / (π·D·H) |
+
+The cell means and SDs in `mixtures_summary.csv` are computed from this file (4 decimals); the two-way ANOVA in the paper (Table 2)
+is computed directly from it by `stats_simple_effects.py` (`results/anova_two_way.json`).
+
+**Note on the workbook:** for 40 % and 50 % RAP the Rice cell "C" is empty, so the workbook computes Gmm = A/(A + B) ≈ 0,157 and
+negative air voids while labelling them "Medido (Rice)". This study uses the estimated Gmm (effective specific gravity of the blend)
+reported in the workbook's "Gmm estimado (Gse)" column for those two RAP contents.
