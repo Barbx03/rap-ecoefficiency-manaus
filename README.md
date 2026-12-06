@@ -1,6 +1,6 @@
 # rap-ecoefficiency-manaus
 
-Data and code for the paper **"High-RAP Asphalt Mixtures in Manaus: Mechanical Performance and Carbon"**
+Data and code for the paper **"High-RAP Asphalt Mixtures in Manaus: Strength-Based Carbon Efficiency"**
 (Barboza, Barbosa and Seixas — IABSE Congress Milan 2027, submission 797).
 
 The experimental data were first reported in Portuguese in
